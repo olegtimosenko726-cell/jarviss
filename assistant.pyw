@@ -34,7 +34,7 @@ BASE_DIR = (
     else Path(__file__).resolve().parent
 )
 CONFIG_PATH = BASE_DIR / "commands.json"
-APP_VERSION = "1.1.0"
+APP_VERSION = "1.2.0"
 
 FILLER_WORDS = {
     "пожалуйста",
@@ -63,6 +63,18 @@ FILLER_WORDS = {
     "вот",
     "тут",
     "там",
+    "будь",
+    "ласка",
+    "мені",
+    "зараз",
+    "please",
+    "can",
+    "you",
+    "the",
+    "a",
+    "an",
+    "me",
+    "now",
 }
 
 QUESTION_STARTERS = {
@@ -79,6 +91,21 @@ QUESTION_STARTERS = {
     "какие",
     "расскажи",
     "объясни",
+    "що",
+    "хто",
+    "чому",
+    "навіщо",
+    "коли",
+    "де",
+    "скільки",
+    "поясни",
+    "what",
+    "who",
+    "why",
+    "how",
+    "when",
+    "where",
+    "explain",
 }
 
 ACTION_SYNONYMS = {
@@ -99,6 +126,21 @@ ACTION_SYNONYMS = {
     "погугли": "загугли",
     "выруби": "выключи",
     "отключи": "выключи",
+    "увімкни": "открой",
+    "ввімкни": "открой",
+    "відкрий": "открой",
+    "відкрити": "открой",
+    "увімкнути": "открой",
+    "знайди": "найди",
+    "пошукай": "найди",
+    "вимкни": "выключи",
+    "open": "открой",
+    "launch": "открой",
+    "start": "открой",
+    "play": "открой",
+    "find": "найди",
+    "search": "найди",
+    "google": "загугли",
 }
 
 THEMES = {
@@ -191,8 +233,9 @@ def save_config(config: Dict[str, Any], path: Path = CONFIG_PATH) -> None:
 class VoiceEngine:
     """Голосовой ввод/вывод с непрерывным прослушиванием (фулл-тайм) без pyaudio."""
 
-    def __init__(self, language: str = "ru-RU") -> None:
+    def __init__(self, language: str = "ru-RU", languages: Optional[List[str]] = None) -> None:
         self.language = language
+        self.languages = languages or ["ru-RU", "uk-UA", "en-US"]
         self.stt_available = False
         self.tts_available = False
         self._has_pyaudio = False
@@ -412,6 +455,35 @@ class VoiceEngine:
             mci(f"close {alias}")
             return None
 
+    def _recognize_multilang(self, audio: Any) -> Optional[str]:
+        """Распознаёт речь параллельно на русском, украинском и английском, выбирая лучший вариант."""
+        import concurrent.futures
+
+        langs = self.languages if self.language == "auto" else [self.language]
+        if len(langs) == 1:
+            return self._recognizer.recognize_google(audio, language=langs[0])
+
+        def try_lang(lang: str) -> Tuple[float, str]:
+            try:
+                res = self._recognizer.recognize_google(audio, language=lang, show_all=True)
+                if isinstance(res, dict) and res.get("alternative"):
+                    best = res["alternative"][0]
+                    conf = float(best.get("confidence", 0.75))
+                    transcript = str(best.get("transcript", "")).strip()
+                    if transcript:
+                        return conf, transcript
+            except Exception:
+                pass
+            return 0.0, ""
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=len(langs)) as pool:
+            results = list(pool.map(try_lang, langs))
+
+        best_conf, best_text = max(results, key=lambda x: x[0], default=(0.0, ""))
+        if best_text:
+            return best_text
+        raise self._sr.UnknownValueError()
+
     def listen(
         self,
         timeout: int = 5,
@@ -442,7 +514,7 @@ class VoiceEngine:
             else:
                 return None
 
-            return self._recognizer.recognize_google(audio, language=self.language)
+            return self._recognize_multilang(audio)
         except self._sr.UnknownValueError:
             self.last_status = "Слушаю постоянно..."
             return None
@@ -663,7 +735,7 @@ class PersonalAssistant:
         self.config_path = config_path
         self.config = load_config(config_path)
         self._apply_config()
-        self.voice = VoiceEngine(self.config.get("voice_language", "ru-RU"))
+        self.voice = VoiceEngine(self.config.get("voice_language", "auto"), self.config.get("voice_languages", ["ru-RU", "uk-UA", "en-US"]))
 
     def _apply_config(self) -> None:
         self.name = self.config.get("assistant_name", "Джарвис")
@@ -1376,8 +1448,13 @@ def run_gui(assistant: PersonalAssistant) -> None:
             updated, msg = check_and_apply_update(assistant)
             if updated:
                 ui_queue.put(("bot", msg + " Перезапускаю приложение..."))
-                if not getattr(sys, "frozen", False):
-                    root.after(1200, lambda: os.execl(sys.executable, sys.executable, *sys.argv))
+                def _restart_app() -> None:
+                    if getattr(sys, "frozen", False):
+                        subprocess.Popen([sys.executable])
+                        root.destroy()
+                    else:
+                        os.execl(sys.executable, sys.executable, *sys.argv)
+                root.after(1200, _restart_app)
             else:
                 ui_queue.put(("sys", msg))
             ui_queue.put(("status", "Готов к работе"))
@@ -1385,6 +1462,32 @@ def run_gui(assistant: PersonalAssistant) -> None:
         threading.Thread(target=worker, daemon=True).start()
 
     make_quick_btn("🔑 ИИ-ключ", set_ai_key_dialog)
+    def cycle_voice_lang() -> None:
+        modes = [
+            ("auto", "🌐 Авто (RU/UK/EN)"),
+            ("ru-RU", "🌐 Язык: RU"),
+            ("uk-UA", "🌐 Язык: UK"),
+            ("en-US", "🌐 Язык: EN"),
+        ]
+        cur = assistant.voice.language
+        idx = next((i for i, (k, _) in enumerate(modes) if k == cur), 0)
+        nxt_key, nxt_label = modes[(idx + 1) % len(modes)]
+        assistant.voice.language = nxt_key
+        assistant.config["voice_language"] = nxt_key
+        save_config(assistant.config, assistant.config_path)
+        lang_btn.configure(text=nxt_label)
+        append_msg("Система", f"Язык распознавания речи: {nxt_label}", "sys")
+
+    lang_labels = {
+        "auto": "🌐 Авто (RU/UK/EN)",
+        "ru-RU": "🌐 Язык: RU",
+        "uk-UA": "🌐 Язык: UK",
+        "en-US": "🌐 Язык: EN",
+    }
+    lang_btn = make_quick_btn(
+        lang_labels.get(assistant.voice.language, "🌐 Авто (RU/UK/EN)"),
+        cycle_voice_lang,
+    )
     make_quick_btn("⬆️ Обновить", check_updates_click)
 
     def relayout_quick_bar(_event: Any = None) -> None:
