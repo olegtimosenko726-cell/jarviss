@@ -1,0 +1,735 @@
+{
+  "assistant_name": "Джарвис",
+  "wake_words": [
+    "джарвис",
+    "эй джарвис",
+    "помощник",
+    "ассистент"
+  ],
+  "require_wake_word": true,
+  "fuzzy_threshold": 0.72,
+  "voice_language": "ru-RU",
+  "voice_output": true,
+  "start_in_voice_mode": false,
+  "theme": "dark",
+  "custom_bg_path": "",
+  "city": "Харків",
+  "ai": {
+    "provider": "gemini",
+    "model": "gemini-2.5-flash",
+    "gemini_api_key": "",
+    "smart_routing": true,
+    "system_prompt": "Ты персональный ИИ-помощник Джарвис на компьютере пользователя. Отвечай кратко, дружелюбно и по делу на русском языке.",
+    "ollama_url": "http://localhost:11434/api/generate",
+    "openai_base_url": "https://api.openai.com/v1"
+  },
+  "telegram": {
+    "bot_token": "",
+    "allowed_user_ids":[]
+  },
+  "commands": [
+    {
+      "name": "Приветствие",
+      "triggers": [
+        "привет",
+        "здарова",
+        "как дела",
+        "хай",
+        "добрый день",
+        "добрый вечер",
+        "доброе утро"
+      ],
+      "keywords": [
+        "привет",
+        "здарова"
+      ],
+      "action": "say",
+      "value": "",
+      "reply": "Привет! Все системы в норме, готов к твоим командам."
+    },
+    {
+      "name": "Время и дата",
+      "triggers": [
+        "который час",
+        "сколько времени",
+        "какая дата",
+        "какое число",
+        "время",
+        "дата"
+      ],
+      "keywords": [
+        "час",
+        "времени",
+        "дата",
+        "число"
+      ],
+      "action": "datetime",
+      "value": "",
+      "reply": ""
+    },
+    {
+      "name": "Включить музыку (автозапуск)",
+      "triggers": [
+        "включи музыку",
+        "вруби музыку",
+        "поставь музыку",
+        "музыка",
+        "открой музыку",
+        "хочу музыку"
+      ],
+      "keywords": [
+        "музыка",
+        "музыку",
+        "музон"
+      ],
+      "action": "play_youtube",
+      "value": "музыка микс новинки",
+      "reply": "Включаю музыку."
+    },
+    {
+      "name": "Lo-Fi музыка (автозапуск)",
+      "triggers": [
+        "лоу фай",
+        "музыка для работы",
+        "спокойная музыка",
+        "фоновая музыка"
+      ],
+      "keywords": [
+        "лоу",
+        "фоновая",
+        "спокойная"
+      ],
+      "action": "play_youtube",
+      "value": "lofi hip hop radio",
+      "reply": "Включаю фоновую музыку."
+    },
+    {
+      "name": "Spotify",
+      "triggers": [
+        "включи спотифай",
+        "открой спотифай",
+        "спотифай",
+        "spotify"
+      ],
+      "keywords": [
+        "спотифай",
+        "spotify"
+      ],
+      "action": "open_url",
+      "value": "https://open.spotify.com/",
+      "reply": "Открываю Spotify."
+    },
+    {
+      "name": "Включить трек (автозапуск)",
+      "triggers": [
+        "включи трек",
+        "поставь песню",
+        "включи песню",
+        "найди песню",
+        "найди трек",
+        "поставь трек"
+      ],
+      "action": "play_youtube",
+      "value": "{arg}",
+      "reply": "Включаю трек: {arg}"
+    },
+    {
+      "name": "Включить видео (автозапуск)",
+      "triggers": [
+        "включи видео",
+        "поставь видео",
+        "найди видео",
+        "посмотри на ютубе",
+        "покажи видео"
+      ],
+      "action": "play_youtube",
+      "value": "{arg}",
+      "reply": "Включаю видео: {arg}"
+    },
+    {
+      "name": "Случайное видео YouTube",
+      "triggers": [
+        "включи любое видео",
+        "случайное видео",
+        "рандом видео",
+        "рандомное видео",
+        "включи рандомное видео",
+        "что посмотреть"
+      ],
+      "keywords": [
+        "рандом",
+        "рандомное",
+        "случайное",
+        "любое"
+      ],
+      "action": "random_youtube",
+      "value": "",
+      "reply": "Включаю случайное видео."
+    },
+    {
+      "name": "Пауза / Продолжить",
+      "triggers": [
+        "пауза",
+        "поставь на паузу",
+        "поставь видео на паузу",
+        "пауза ютуб",
+        "снять с паузы",
+        "сними с паузу",
+        "сними с паузы",
+        "продолжи",
+        "продолжи видео",
+        "играй дальше",
+        "стоп музыка",
+        "стоп видео"
+      ],
+      "keywords": [
+        "пауза",
+        "паузу",
+        "паузы",
+        "продолжи"
+      ],
+      "action": "shell",
+      "value": "powershell -NoProfile -Command \"(New-Object -ComObject WScript.Shell).SendKeys([char]179)\"",
+      "background": true,
+      "reply": "Переключаю воспроизведение."
+    },
+    {
+      "name": "Следующий трек",
+      "triggers": [
+        "следующий трек",
+        "следующая песня",
+        "дальше",
+        "переключи трек"
+      ],
+      "keywords": [
+        "следующий",
+        "следующая",
+        "переключи"
+      ],
+      "action": "shell",
+      "value": "powershell -NoProfile -Command \"(New-Object -ComObject WScript.Shell).SendKeys([char]176)\"",
+      "background": true,
+      "reply": "Переключаю на следующий трек."
+    },
+    {
+      "name": "Предыдущий трек",
+      "triggers": [
+        "предыдущий трек",
+        "предыдущая песня",
+        "назад трек"
+      ],
+      "keywords": [
+        "предыдущий",
+        "предыдущая"
+      ],
+      "action": "shell",
+      "value": "powershell -NoProfile -Command \"(New-Object -ComObject WScript.Shell).SendKeys([char]177)\"",
+      "background": true,
+      "reply": "Возвращаю предыдущий трек."
+    },
+    {
+      "name": "Громче",
+      "triggers": [
+        "громче",
+        "сделай громче",
+        "прибавь звук",
+        "увеличь громкость",
+        "ютуб громче",
+        "сделай видео громче"
+      ],
+      "keywords": [
+        "громче",
+        "прибавь"
+      ],
+      "action": "shell",
+      "value": "powershell -NoProfile -Command \"$w=New-Object -ComObject WScript.Shell; 1..4 | % { $w.SendKeys([char]175) }\"",
+      "background": true,
+      "reply": "Делаю громче."
+    },
+    {
+      "name": "Тише",
+      "triggers": [
+        "тише",
+        "сделай тише",
+        "убавь звук",
+        "уменьши громкость",
+        "ютуб тише",
+        "сделай видео тише"
+      ],
+      "keywords": [
+        "тише",
+        "убавь"
+      ],
+      "action": "shell",
+      "value": "powershell -NoProfile -Command \"$w=New-Object -ComObject WScript.Shell; 1..4 | % { $w.SendKeys([char]174) }\"",
+      "background": true,
+      "reply": "Делаю тише."
+    },
+    {
+      "name": "Выключить звук",
+      "triggers": [
+        "выключи звук",
+        "без звука",
+        "мут",
+        "включи звук"
+      ],
+      "keywords": [
+        "мут",
+        "звук"
+      ],
+      "action": "shell",
+      "value": "powershell -NoProfile -Command \"(New-Object -ComObject WScript.Shell).SendKeys([char]173)\"",
+      "background": true,
+      "reply": "Переключаю звук."
+    },
+    {
+      "name": "YouTube (главная)",
+      "triggers": [
+        "открой ютуб",
+        "запусти ютуб",
+        "ютуб"
+      ],
+      "keywords": [
+        "ютуб",
+        "youtube"
+      ],
+      "action": "open_url",
+      "value": "https://www.youtube.com/",
+      "reply": "Открываю YouTube."
+    },
+    {
+      "name": "Мои подписки YouTube",
+      "triggers": [
+        "мои подписки",
+        "мой ютуб",
+        "подписки ютуб",
+        "видео из подписок",
+        "что нового на ютубе"
+      ],
+      "keywords": [
+        "подписки",
+        "подписок"
+      ],
+      "action": "open_url",
+      "value": "https://www.youtube.com/feed/subscriptions",
+      "reply": "Открываю твои подписки на YouTube."
+    },
+    {
+      "name": "Понравившиеся видео",
+      "triggers": [
+        "понравившиеся видео",
+        "лайкнутые видео",
+        "любимые видео"
+      ],
+      "keywords": [
+        "понравившиеся",
+        "лайкнутые"
+      ],
+      "action": "open_url",
+      "value": "https://www.youtube.com/playlist?list=LL",
+      "reply": "Открываю понравившиеся видео."
+    },
+    {
+      "name": "История YouTube",
+      "triggers": [
+        "история ютуб",
+        "история просмотров",
+        "что я смотрел"
+      ],
+      "keywords": [
+        "история",
+        "смотрел"
+      ],
+      "action": "open_url",
+      "value": "https://www.youtube.com/feed/history",
+      "reply": "Открываю историю просмотров YouTube."
+    },
+    {
+      "name": "Поиск в Google",
+      "triggers": [
+        "загугли",
+        "погугли",
+        "найди в гугле",
+        "поиск",
+        "найди",
+        "поищи"
+      ],
+      "action": "open_url",
+      "value": "https://www.google.com/search?q={arg}",
+      "reply": "Ищу в Google: {arg}"
+    },
+    {
+      "name": "Картинки",
+      "triggers": [
+        "найди картинки",
+        "покажи картинки",
+        "картинки",
+        "найди фото"
+      ],
+      "action": "open_url",
+      "value": "https://www.google.com/search?tbm=isch&q={arg}",
+      "reply": "Ищу картинки: {arg}"
+    },
+    {
+      "name": "Карты",
+      "triggers": [
+        "покажи на карте",
+        "где находится",
+        "карта",
+        "маршрут до"
+      ],
+      "action": "open_url",
+      "value": "https://www.google.com/maps/search/{arg}",
+      "reply": "Ищу на карте: {arg}"
+    },
+    {
+      "name": "Переводчик",
+      "triggers": [
+        "переведи",
+        "переводчик",
+        "как переводится"
+      ],
+      "action": "open_url",
+      "value": "https://translate.google.com/?sl=auto&tl=ru&text={arg}",
+      "reply": "Открываю переводчик."
+    },
+    {
+      "name": "Википедия",
+      "triggers": [
+        "википедия",
+        "найди в википедии",
+        "вики"
+      ],
+      "action": "open_url",
+      "value": "https://ru.wikipedia.org/w/index.php?search={arg}",
+      "reply": "Ищу в Википедии: {arg}"
+    },
+    {
+      "name": "Погода",
+      "triggers": [
+        "погода",
+        "какая погода",
+        "прогноз погоды",
+        "что на улице"
+      ],
+      "keywords": [
+        "погода",
+        "погоду",
+        "прогноз"
+      ],
+      "action": "open_url",
+      "value": "https://www.google.com/search?q=погода+{arg}",
+      "reply": "Открываю прогноз погоды."
+    },
+    {
+      "name": "Новости",
+      "triggers": [
+        "новости",
+        "что в мире",
+        "открой новости",
+        "свежие новости"
+      ],
+      "keywords": [
+        "новости",
+        "новостей"
+      ],
+      "action": "open_url",
+      "value": "https://news.google.com/",
+      "reply": "Открываю новости."
+    },
+    {
+      "name": "Курс валют",
+      "triggers": [
+        "курс валют",
+        "курс доллара",
+        "сколько стоит доллар",
+        "доллар",
+        "евро"
+      ],
+      "keywords": [
+        "курс",
+        "доллар",
+        "доллара",
+        "евро"
+      ],
+      "action": "open_url",
+      "value": "https://www.google.com/search?q=курс+доллара",
+      "reply": "Открываю актуальный курс валют."
+    },
+    {
+      "name": "Браузер",
+      "triggers": [
+        "открой браузер",
+        "запусти браузер",
+        "интернет"
+      ],
+      "keywords": [
+        "браузер"
+      ],
+      "action": "open_url",
+      "value": "https://www.google.com/",
+      "reply": "Открываю браузер."
+    },
+    {
+      "name": "Telegram",
+      "triggers": [
+        "открой телеграм",
+        "запусти телеграм",
+        "телеграм",
+        "телега",
+        "telegram"
+      ],
+      "keywords": [
+        "телеграм",
+        "телега",
+        "telegram"
+      ],
+      "action": "shell",
+      "value": "start telegram:",
+      "background": true,
+      "reply": "Запускаю Telegram."
+    },
+    {
+      "name": "Discord",
+      "triggers": [
+        "открой дискорд",
+        "дискорд",
+        "discord"
+      ],
+      "keywords": [
+        "дискорд",
+        "discord"
+      ],
+      "action": "open_url",
+      "value": "https://discord.com/app",
+      "reply": "Открываю Discord."
+    },
+    {
+      "name": "Калькулятор",
+      "triggers": [
+        "открой калькулятор",
+        "калькулятор",
+        "посчитай"
+      ],
+      "keywords": [
+        "калькулятор"
+      ],
+      "action": "open_app",
+      "value": "calc",
+      "reply": "Запускаю калькулятор."
+    },
+    {
+      "name": "Блокнот",
+      "triggers": [
+        "открой блокнот",
+        "блокнот",
+        "заметки",
+        "запиши"
+      ],
+      "keywords": [
+        "блокнот",
+        "заметки"
+      ],
+      "action": "open_app",
+      "value": "notepad",
+      "reply": "Открываю Блокнот."
+    },
+    {
+      "name": "Проводник",
+      "triggers": [
+        "открой проводник",
+        "мой компьютер",
+        "проводник",
+        "файлы"
+      ],
+      "keywords": [
+        "проводник",
+        "компьютер"
+      ],
+      "action": "open_app",
+      "value": "explorer",
+      "reply": "Открываю Проводник."
+    },
+    {
+      "name": "Папка Загрузки",
+      "triggers": [
+        "открой загрузки",
+        "папка загрузки",
+        "загрузки",
+        "скачанное"
+      ],
+      "keywords": [
+        "загрузки",
+        "скачанное"
+      ],
+      "action": "shell",
+      "value": "explorer %USERPROFILE%\\Downloads",
+      "background": true,
+      "reply": "Открываю папку Загрузки."
+    },
+    {
+      "name": "Рабочий стол",
+      "triggers": [
+        "открой рабочий стол",
+        "рабочий стол"
+      ],
+      "keywords": [
+        "рабочий"
+      ],
+      "action": "shell",
+      "value": "explorer %USERPROFILE%\\Desktop",
+      "background": true,
+      "reply": "Открываю Рабочий стол."
+    },
+    {
+      "name": "Диспетчер задач",
+      "triggers": [
+        "диспетчер задач",
+        "открой диспетчер задач",
+        "процессы"
+      ],
+      "keywords": [
+        "диспетчер",
+        "процессы"
+      ],
+      "action": "open_app",
+      "value": "taskmgr",
+      "reply": "Открываю Диспетчер задач."
+    },
+    {
+      "name": "Настройки Windows",
+      "triggers": [
+        "настройки",
+        "параметры windows",
+        "открой настройки",
+        "параметры"
+      ],
+      "keywords": [
+        "настройки",
+        "параметры"
+      ],
+      "action": "shell",
+      "value": "start ms-settings:",
+      "background": true,
+      "reply": "Открываю параметры Windows."
+    },
+    {
+      "name": "Скриншот",
+      "triggers": [
+        "сделай скриншот",
+        "скриншот",
+        "скрин",
+        "сфотографируй экран"
+      ],
+      "keywords": [
+        "скриншот",
+        "скрин"
+      ],
+      "action": "shell",
+      "value": "start ms-screenclip:",
+      "background": true,
+      "reply": "Запускаю инструмент для скриншота."
+    },
+    {
+      "name": "Блокировка экрана",
+      "triggers": [
+        "заблокируй экран",
+        "заблокируй компьютер",
+        "блокировка"
+      ],
+      "keywords": [
+        "заблокируй",
+        "блокировка"
+      ],
+      "action": "shell",
+      "value": "rundll32.exe user32.dll,LockWorkStation",
+      "background": true,
+      "reply": "Блокирую экран."
+    },
+    {
+      "name": "Выключение ПК",
+      "triggers": [
+        "выключи компьютер",
+        "выключи пк",
+        "выключение"
+      ],
+      "action": "shell",
+      "value": "shutdown /s /t 60",
+      "background": true,
+      "reply": "Компьютер выключится через 60 секунд. Скажи 'отмени выключение', чтобы отменить."
+    },
+    {
+      "name": "Отмена выключения",
+      "triggers": [
+        "отмени выключение",
+        "отмена выключения",
+        "не выключай"
+      ],
+      "keywords": [
+        "отмени",
+        "выключай"
+      ],
+      "action": "shell",
+      "value": "shutdown /a",
+      "background": true,
+      "reply": "Выключение отменено."
+    },
+    {
+      "name": "Перезагрузка ПК",
+      "triggers": [
+        "перезагрузи компьютер",
+        "перезагрузка",
+        "перезагрузи пк"
+      ],
+      "keywords": [
+        "перезагрузи",
+        "перезагрузка"
+      ],
+      "action": "shell",
+      "value": "shutdown /r /t 60",
+      "background": true,
+      "reply": "Компьютер перезагрузится через 60 секунд."
+    },
+    {
+      "name": "Идеи (ИИ)",
+      "triggers": [
+        "придумай идею",
+        "идея для",
+        "дай идею"
+      ],
+      "action": "ai_prompt",
+      "value": "Дай 3 короткие и практичные идеи на тему: {arg}",
+      "reply": ""
+    },
+    {
+      "name": "Объяснение (ИИ)",
+      "triggers": [
+        "объясни простыми словами",
+        "объясни",
+        "расскажи про"
+      ],
+      "action": "ai_prompt",
+      "value": "Объясни максимально простыми словами: {arg}",
+      "reply": ""
+    },
+    {
+      "name": "Шутка (ИИ)",
+      "triggers": [
+        "расскажи шутку",
+        "пошути",
+        "анекдот",
+        "развесели"
+      ],
+      "keywords": [
+        "шутку",
+        "пошути",
+        "анекдот"
+      ],
+      "action": "ai_prompt",
+      "value": "Расскажи короткую добрую шутку.",
+      "reply": ""
+    }
+  ],
+  "version": "1.1.0",
+  "update_url": ""
+}
