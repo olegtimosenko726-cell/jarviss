@@ -34,7 +34,7 @@ BASE_DIR = (
     else Path(__file__).resolve().parent
 )
 CONFIG_PATH = BASE_DIR / "commands.json"
-APP_VERSION = "1.2.0"
+APP_VERSION = "1.2.1"
 
 FILLER_WORDS = {
     "пожалуйста",
@@ -371,7 +371,7 @@ class VoiceEngine:
                             noise_samples.append(rms)
                             if len(noise_samples) == 5:
                                 avg_noise = sum(noise_samples) / 5.0
-                                threshold = max(350.0, avg_noise * 2.2)
+                                threshold = min(max(180.0, avg_noise * 1.8), 900.0)
                             pre_roll.append(data)
                             continue
 
@@ -385,7 +385,7 @@ class VoiceEngine:
                             recorded_chunks.append(data)
                             if rms <= threshold:
                                 silent_chunks += 1
-                                if silent_chunks >= 9:
+                                if silent_chunks >= 7:
                                     pcm = b"".join(recorded_chunks)
                                     return self._sr.AudioData(pcm, sample_rate, 2)
                             else:
@@ -1309,7 +1309,7 @@ def run_gui(assistant: PersonalAssistant) -> None:
                 if assistant.voice_output:
                     assistant.voice.speak(reply)
             elif assistant.require_wake_word and not bypass_wake:
-                ui_queue.put(("status", f"Жду слово «{assistant.name}»..."))
+                ui_queue.put(("status", f"Услышал «{clean}» (нужно слово «{assistant.name}»)"))
                 return
             ui_queue.put(("status", "Готов к работе"))
 
@@ -1450,7 +1450,8 @@ def run_gui(assistant: PersonalAssistant) -> None:
                 ui_queue.put(("bot", msg + " Перезапускаю приложение..."))
                 def _restart_app() -> None:
                     if getattr(sys, "frozen", False):
-                        subprocess.Popen([sys.executable])
+                        clean_env = {k: v for k, v in os.environ.items() if k != "_MEIPASS2"}
+                        subprocess.Popen([sys.executable], env=clean_env)
                         root.destroy()
                     else:
                         os.execl(sys.executable, sys.executable, *sys.argv)
