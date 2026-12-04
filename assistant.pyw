@@ -1441,15 +1441,7 @@ def run_gui(assistant: PersonalAssistant) -> None:
                 voice_btn.configure(text="🎙️ Голос", bg=THEMES[current_theme]["voice"])
                 status_lbl.configure(text="Готов к работе", fg=THEMES[current_theme]["muted"])
                 append_msg("Система", payload, "sys")
-        def silent_startup_update() -> None:
-            if str(assistant.config.get('update_url', '')).strip():
-                updated, msg = check_and_apply_update(assistant)
-                if updated:
-                    ui_queue.put(('sys', msg + ' Перезапустите окно или дождитесь перезагрузки.'))
-                    if not getattr(sys, 'frozen', False):
-                        root.after(1500, lambda: os.execl(sys.executable, sys.executable, *sys.argv))
-    threading.Thread(target=silent_startup_update, daemon=True).start()
-    root.after(120, poll_queue)
+        root.after(120, poll_queue)
 
     apply_theme(current_theme)
     root.after(50, relayout_quick_bar)
