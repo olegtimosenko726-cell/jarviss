@@ -25,17 +25,15 @@
   "ai": {
     "provider": "gemini",
     "model": "gemini-2.5-flash",
-    "gemini_api_key": "AQ.Ab8RN6I1Ugn14Yi2SfCb3H2nrR9wxYecPggMNXz8sN-XEkLVgQ",
+    "gemini_api_key": "",
     "smart_routing": true,
     "system_prompt": "Ты персональный ИИ-помощник Джарвис. Отвечай кратко, дружелюбно и по делу ТОЛЬКО на русском языке, даже если к тебе обратились на украинском или английском.",
     "ollama_url": "http://localhost:11434/api/generate",
     "openai_base_url": "https://api.openai.com/v1"
   },
   "telegram": {
-    "bot_token": "9139576608:AAGEhWlVS4k1fBqZBjdYpJt5aCkNVqkJl7Q",
-    "allowed_user_ids": [
-      1591908412
-    ]
+    "bot_token": "",
+    "allowed_user_ids": []
   },
   "commands": [
     {
@@ -822,7 +820,7 @@
       "reply": ""
     }
   ],
-  "version": "1.2.3",
+  "version": "2.0.0",
   "update_url": "",
   "voice_languages": [
     "ru-RU",
@@ -833,5 +831,22 @@
     "любимый": "https://www.youtube.com/playlist?list=LL",
     "тренировка": "",
     "машина": ""
+  },
+  "scenarios": {
+    "Игровой режим": [
+      "открой steam",
+      "открой discord",
+      "громче"
+    ],
+    "Доброе утро": [
+      "погода",
+      "включи музыку",
+      "открой телеграм"
+    ],
+    "Режим работы": [
+      "открой браузер",
+      "лоу фай",
+      "открой блокнот"
+    ]
   }
 }
