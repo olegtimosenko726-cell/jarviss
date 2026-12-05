@@ -34,7 +34,7 @@ BASE_DIR = (
     else Path(__file__).resolve().parent
 )
 CONFIG_PATH = BASE_DIR / "commands.json"
-APP_VERSION = "1.2.1"
+APP_VERSION = "1.2.3"
 
 FILLER_WORDS = {
     "пожалуйста",
@@ -371,7 +371,7 @@ class VoiceEngine:
                             noise_samples.append(rms)
                             if len(noise_samples) == 5:
                                 avg_noise = sum(noise_samples) / 5.0
-                                threshold = min(max(180.0, avg_noise * 1.8), 900.0)
+                                threshold = min(max(90.0, avg_noise * 1.4), 650.0)
                             pre_roll.append(data)
                             continue
 
@@ -862,13 +862,99 @@ class PersonalAssistant:
             webbrowser.open(url)
             return reply.replace("{arg}", arg).strip()
 
+        if action == "play_playlist":
+            raw_q = value.replace("{arg}", arg).strip()
+            saved = self.config.get("playlists", {})
+            q_norm = self._normalize(raw_q)
+
+            # 1) Проверяем личные сохранённые плейлисты из commands.json -> "playlists"
+            for pl_name, pl_url in saved.items():
+                if pl_url and self._normalize(pl_name) in q_norm:
+                    webbrowser.open(pl_url)
+                    return f"Включаю твой плейлист «{pl_name}»."
+
+            # 2) Определяем площадку, если указана
+            if re.search(r"\b(?:спотифай|spotify)\b", q_norm):
+                clean_q = re.sub(r"\b(?:в|на)?\s*(?:спотифай|spotify)\b", "", raw_q, flags=re.I).strip()
+                url = (
+                    "https://open.spotify.com/search/" + urllib.parse.quote(clean_q) + "/playlists"
+                    if clean_q
+                    else "https://open.spotify.com/collection/playlists"
+                )
+                webbrowser.open(url)
+                return f"Открываю плейлисты в Spotify{': ' + clean_q if clean_q else ''}."
+
+            if re.search(r"\b(?:ютуб\s*мьюзик|youtube\s*music)\b", q_norm):
+                clean_q = re.sub(r"\b(?:в|на)?\s*(?:ютуб\s*мьюзик|youtube\s*music)\b", "", raw_q, flags=re.I).strip()
+                url = (
+                    "https://music.youtube.com/search?q=" + urllib.parse.quote(clean_q)
+                    if clean_q
+                    else "https://music.youtube.com/library/playlists"
+                )
+                webbrowser.open(url)
+                return f"Открываю плейлисты в YouTube Music{': ' + clean_q if clean_q else ''}."
+
+            if not q_norm:
+                webbrowser.open("https://www.youtube.com/feed/playlists")
+                return "Открываю твои плейлисты на YouTube."
+
+            # 3) Ищем и сразу запускаем первый найденный плейлист на YouTube (фильтр sp=EgIQAw%3D%3D)
+            search_url = (
+                "https://www.youtube.com/results?search_query="
+                + urllib.parse.quote(raw_q)
+                + "&sp=EgIQAw%3D%3D"
+            )
+            try:
+                req = urllib.request.Request(
+                    search_url,
+                    headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"},
+                )
+                with urllib.request.urlopen(req, timeout=8) as resp:
+                    html = resp.read().decode("utf-8", errors="ignore")
+                pl_ids = list(dict.fromkeys(re.findall(r'"playlistId":"([a-zA-Z0-9_-]{12,})"', html)))
+                if pl_ids:
+                    webbrowser.open(f"https://www.youtube.com/playlist?list={pl_ids[0]}")
+                    return f"Открываю плейлист по запросу «{raw_q}»."
+            except Exception:
+                pass
+            webbrowser.open(search_url)
+            return f"Ищу плейлисты на YouTube: «{raw_q}»."
+
         if action == "play_youtube":
-            query = value.replace("{arg}", arg).strip() or "музыка микс"
+            raw_q = value.replace("{arg}", arg).strip() or "музыка микс"
+            platform_target = "youtube"
+            platform_rules = [
+                (r"\b(?:в|на)?\s*(?:спотифай|spotify)\b", "spotify"),
+                (r"\b(?:в|на)?\s*(?:ютуб\s*мьюзик|youtube\s*music)\b", "yt_music"),
+                (r"\b(?:в|на)?\s*(?:саундклауд|soundcloud)\b", "soundcloud"),
+                (r"\b(?:в|на)?\s*(?:ютубе?|youtube)\b", "youtube"),
+            ]
+            query = raw_q
+            for pat, target in platform_rules:
+                if re.search(pat, query, flags=re.IGNORECASE):
+                    platform_target = target
+                    query = re.sub(pat, "", query, flags=re.IGNORECASE).strip(" ,.-")
+                    break
+            query = query or "музыка микс"
+
+            if platform_target == "spotify":
+                webbrowser.open("https://open.spotify.com/search/" + urllib.parse.quote(query))
+                return f"Открываю «{query}» в Spotify."
+            if platform_target == "soundcloud":
+                webbrowser.open("https://soundcloud.com/search?q=" + urllib.parse.quote(query))
+                return f"Ищу «{query}» на SoundCloud."
+
             try:
                 video_ids = self._fetch_youtube_ids(query)
                 if video_ids:
-                    webbrowser.open(f"https://www.youtube.com/watch?v={video_ids[0]}")
-                    return reply.replace("{arg}", arg).strip() or f"Включаю: {query}"
+                    base = (
+                        "https://music.youtube.com/watch?v="
+                        if platform_target == "yt_music"
+                        else "https://www.youtube.com/watch?v="
+                    )
+                    webbrowser.open(base + video_ids[0])
+                    place_name = "YouTube Music" if platform_target == "yt_music" else "YouTube"
+                    return f"Включаю «{query}» на {place_name}."
             except Exception:
                 pass
             webbrowser.open(
